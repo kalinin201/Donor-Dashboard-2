@@ -13,20 +13,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Download higher-accuracy multilingual model
+      - name: Download and split higher-accuracy multilingual model
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p bundle
+          mkdir -p parts
           curl -fL --retry 5 --retry-delay 3 \
-            -o bundle/ggml-large-v3-turbo-q5_0.bin \
+            -o /tmp/ggml-large-v3-turbo-q5_0.bin \
             'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin?download=true'
-          ls -lh bundle
+          split -b 300000000 -d -a 1 /tmp/ggml-large-v3-turbo-q5_0.bin parts/turbo.part.
+          ls -lh parts
 
-      - name: Upload bundle
+      - name: Upload first part
         uses: actions/upload-artifact@v4
         with:
-          name: whisper-turbo-model
-          path: bundle/
+          name: whisper-turbo-part-0
+          path: parts/turbo.part.0
+          compression-level: 0
+          retention-days: 1
+
+      - name: Upload second part
+        uses: actions/upload-artifact@v4
+        with:
+          name: whisper-turbo-part-1
+          path: parts/turbo.part.1
           compression-level: 0
           retention-days: 1
