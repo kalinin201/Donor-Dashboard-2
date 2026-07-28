@@ -11,25 +11,22 @@ permissions:
 jobs:
   package-model:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - name: Download Whisper runtime and multilingual model
+      - name: Download higher-accuracy multilingual model
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p bundle
           curl -fL --retry 5 --retry-delay 3 \
-            -o bundle/whisper-bin-ubuntu-x64.tar.gz \
-            https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-ubuntu-x64.tar.gz
-          curl -fL --retry 5 --retry-delay 3 \
-            -o bundle/ggml-small-q5_1.bin \
-            'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin?download=true'
+            -o bundle/ggml-large-v3-turbo-q5_0.bin \
+            'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin?download=true'
           ls -lh bundle
 
       - name: Upload bundle
         uses: actions/upload-artifact@v4
         with:
-          name: whisper-asr-bundle
+          name: whisper-turbo-model
           path: bundle/
           compression-level: 0
           retention-days: 1
